@@ -293,6 +293,11 @@ export class Keeper {
     runtime.lastSendAt = this.now();
     try {
       const result = await this.cast.send(target.host, target.url, options);
+      if (this.hubs.get(target.id) !== runtime) {
+        // The screen was removed while casting: do not leave our page behind.
+        void this.cast.stop(target.host, result.sessionId).catch(() => undefined);
+        return;
+      }
       runtime.ownSession = result.sessionId;
       runtime.lastSendAt = this.now();
       delete runtime.externalAt;

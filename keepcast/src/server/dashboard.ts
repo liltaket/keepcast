@@ -83,7 +83,12 @@ export class DashboardApi {
       }
     }
     if (rest.startsWith('api/image/') && method === 'GET') {
-      const entityId = decodeURIComponent(rest.slice('api/image/'.length));
+      let entityId: string;
+      try {
+        entityId = decodeURIComponent(rest.slice('api/image/'.length));
+      } catch {
+        throw new HttpError(400, 'Bad path');
+      }
       return this.image(res, id, entityId);
     }
     throw new HttpError(404, 'Not found');

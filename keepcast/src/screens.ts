@@ -289,6 +289,8 @@ export class Screens extends EventEmitter<{ changed: [] }> {
         this.emit('changed');
       } else {
         if (command.action === 'camera') {
+          // Only cameras may be let onto a screen temporarily.
+          if (!command.entity.startsWith('camera.')) continue;
           live.extra.add(command.entity);
           const state = this.options.hass.state(command.entity);
           if (state) this.broadcast(id, 'state', { id: command.entity, state: compact(state) });

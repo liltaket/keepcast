@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: a late Cast socket error could stop KeepCast.
+- Fixed: removing a screen while it was being cast left the dashboard on it.
+- Fixed: a cancelled touch could still unlock a lock after the hold time.
+- Fixed: fast track changes could tint the music card with the previous cover.
+- Fixed: malformed addresses returned errors or stopped the panel; they now get 400.
+- Only cameras can be shown with the camera command.
+
 ## 0.1.0
 
 First release.

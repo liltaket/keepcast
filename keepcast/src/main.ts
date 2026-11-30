@@ -114,7 +114,13 @@ const INGRESS = new Set(['172.30.32.2', '127.0.0.1', '::1']);
 const panelServer = createServer((req: IncomingMessage, res: ServerResponse) => {
   if (options.supervised && !INGRESS.has(remoteAddress(req))) return sendText(res, 403, 'Forbidden\n');
   const url = new URL(req.url ?? '/', 'http://x');
-  panel.handle(req, res, decodeURI(url.pathname).replace(/^\/+/, '')).catch((error: unknown) => fail(res, error));
+  let path: string;
+  try {
+    path = decodeURI(url.pathname).replace(/^\/+/, '');
+  } catch {
+    return sendText(res, 400, 'Bad request\n');
+  }
+  panel.handle(req, res, path).catch((error: unknown) => fail(res, error));
 });
 panelServer.on('error', (error) => {
   log('warn', `Cannot start the panel on port ${options.panelPort}: ${error.message}`);

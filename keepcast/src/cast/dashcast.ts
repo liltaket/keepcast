@@ -295,6 +295,8 @@ export class DashCast {
       throw new CastError('receiver_status_error');
     } finally {
       client.removeListener('error', errorListener);
+      // Late socket errors after close must not crash the process.
+      client.on('error', () => undefined);
       this.active.delete(client);
       safeClose(client);
     }

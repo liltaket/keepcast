@@ -334,7 +334,7 @@
           lastPicture = picture;
           art.style.backgroundImage = picture ? `url("${picture}")` : '';
           art.innerHTML = picture ? '' : svg('speaker');
-          if (picture) paletteFrom(picture).then((palette) => applyPalette(el, palette)).catch(() => applyPalette(el, null));
+          if (picture) paletteFrom(picture).then((palette) => picture === lastPicture && applyPalette(el, palette)).catch(() => picture === lastPicture && applyPalette(el, null));
           else applyPalette(el, null);
         }
       });
@@ -723,6 +723,7 @@
       };
       hold.addEventListener('pointerup', stop);
       hold.addEventListener('pointerleave', stop);
+      hold.addEventListener('pointercancel', stop);
     }
     const s = sheet.querySelector('[data-s]');
     if (s) {
