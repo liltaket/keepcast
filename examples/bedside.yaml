@@ -1,0 +1,58 @@
+# A bedside Hub: a big clock, the bedroom speaker, the bedside lamps and a
+# good-night button. Dark at night unless music is playing.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/liltaket/keepcast/main/schema/keepcast.schema.json
+screens:
+  bedroom:
+    name: Bedroom display
+    layout: bedside
+    idle_return: 30
+    night:
+      from: "22:00"
+      to: "07:00"
+      brightness: 15
+      screensaver: clock
+    rules:
+      - name: Music keeps the screen up
+        when:
+          - entity: media_player.bedroom_speaker
+            state: playing
+        then:
+          screensaver: none
+          brightness: 40
+
+layouts:
+  bedside:
+    pages:
+      - id: home
+        name: Bedroom
+        widgets:
+          - type: clock
+            size: 2x2
+            greeting: true
+          - type: media
+            entity: media_player.bedroom_speaker
+            size: 2x2
+          - type: buttons
+            size: 4x1
+            columns: 4
+            entities:
+              - light.bedside_left
+              - light.bedside_right
+              - { entity: scene.bedroom_reading, icon: "📖" }
+              - { entity: script.good_night, name: Good night, icon: "🌙" }
+      - id: morning
+        name: Morning
+        visible_when:
+          - time: { after: "05:30", before: "10:00" }
+        widgets:
+          - type: weather
+            size: 2x1
+          - type: calendar
+            entities: [calendar.family]
+            days: 1
+            size: 2x3
+          - type: text
+            size: 2x2
+            font: large
+            template: >
+              **{{ states('sensor.commute_time') }} min** to work

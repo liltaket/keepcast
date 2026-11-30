@@ -1,0 +1,28 @@
+# KeepCast
+
+> A Home Assistant app that finds Google Nest Hubs on the local network, shows a touch dashboard on them through the DashCast Cast receiver, and keeps it on screen (re-casting after timeouts, stepping aside while other apps are cast). Configured in one YAML file, keepcast.yaml.
+
+## Configure a screen
+
+- [Configuration](docs/configuration.md): screens, defaults, layouts, night mode, rules, url mode, app options.
+- [Widgets](docs/widgets.md): clock, weather, media, entity, buttons, sensors, camera, climate, calendar, people, text, spacer.
+- [JSON Schema](schema/keepcast.schema.json): the complete format of keepcast.yaml with descriptions.
+- [Examples](examples/): complete layouts for a bedside, a kitchen and a hallway.
+
+## Control screens
+
+- [Automations](docs/automations.md): the keepcast_command event (page, message, camera, brightness, reload, show, pause, resume) and MQTT entities.
+- [AI](docs/ai.md): generating layouts with Home Assistant AI Tasks or any chat assistant.
+
+## Internals
+
+- [How it works](docs/how-it-works.md): discovery, the keep-alive rules, the dashboard server and its security model.
+- [AGENTS.md](AGENTS.md): code layout, commands and invariants for contributors.
+- [Standalone Docker](docs/docker.md): running without Home Assistant OS.
+
+## Key facts for writing layouts
+
+- The screen is 1024x600. A page is a grid, 4 columns x 3 rows by default; widget `size` is COLUMNSxROWS.
+- Entity ids must exist in the user's Home Assistant.
+- Conditions: {entity, state|not_state|above|below, attribute?}, {time: {after, before, weekdays}}, {sun: up|down}.
+- Rules live under a screen or `defaults`, not under a layout.

@@ -1,0 +1,50 @@
+# A kitchen Hub in the light theme: who is home, what is planned, the
+# speaker, and the lights you reach for while cooking.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/liltaket/keepcast/main/schema/keepcast.schema.json
+screens:
+  kitchen:
+    name: Kitchen display
+    layout: kitchen
+    theme: auto
+
+layouts:
+  kitchen:
+    pages:
+      - id: home
+        widgets:
+          - type: clock
+            size: 2x1
+          - type: weather
+            size: 2x1
+            forecast: 3
+          - type: calendar
+            title: Today and tomorrow
+            entities: [calendar.family, calendar.school]
+            days: 2
+            size: 2x2
+          - type: media
+            entity: media_player.kitchen
+            size: 2x1
+          - type: buttons
+            size: 2x1
+            entities:
+              - light.kitchen_ceiling
+              - light.kitchen_counter
+              - { entity: switch.coffee_machine, icon: "☕" }
+      - id: home-status
+        name: House
+        widgets:
+          - type: people
+            size: 4x1
+          - type: sensors
+            size: 2x1
+            entities: [sensor.outdoor_temperature, sensor.indoor_temperature]
+          - type: entity
+            entity: lock.front_door
+          - type: entity
+            entity: cover.garage_door
+          - type: text
+            size: 4x1
+            template: >
+              {% set open = states.binary_sensor | selectattr('attributes.device_class', 'eq', 'window') | selectattr('state', 'eq', 'on') | list | count %}
+              {{ 'All windows closed' if open == 0 else open ~ ' windows open' }}

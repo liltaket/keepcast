@@ -1,0 +1,1262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "defaults": {
+      "description": "Behaviour for every screen unless the screen sets its own",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "layout": {
+              "description": "Name of a layout under `layouts`, or \"auto\" to build one from the screen's area",
+              "type": "string"
+            },
+            "idle_return": {
+              "description": "Seconds without a touch before returning to the first page; 0 = never (default 60)",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600
+            },
+            "theme": {
+              "description": "auto follows the sun (default dark)",
+              "type": "string",
+              "enum": [
+                "dark",
+                "light",
+                "auto"
+              ]
+            },
+            "brightness": {
+              "description": "Base brightness of the dashboard in percent (default 100)",
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 100
+            },
+            "night": {
+              "description": "Shortcut for a time rule: dim and show a calm clock at night",
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "pattern": "^([01]?\\d|2[0-3]):[0-5]\\d$",
+                  "description": "Local time as HH:MM (24-hour)"
+                },
+                "to": {
+                  "type": "string",
+                  "pattern": "^([01]?\\d|2[0-3]):[0-5]\\d$",
+                  "description": "Local time as HH:MM (24-hour)"
+                },
+                "brightness": {
+                  "description": "Default 25",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "screensaver": {
+                  "description": "Default clock",
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "clock",
+                    "black"
+                  ]
+                }
+              },
+              "required": [
+                "from",
+                "to"
+              ],
+              "additionalProperties": false
+            },
+            "rules": {
+              "maxItems": 30,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "description": "Shown in the panel and in logs",
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "when": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "entity": {
+                              "type": "string",
+                              "pattern": "^[a-z_]+\\.[a-z0-9_]+$",
+                              "description": "A Home Assistant entity id, e.g. light.kitchen"
+                            },
+                            "state": {
+                              "description": "Matches when the state equals this value (or any listed value)",
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                }
+                              ]
+                            },
+                            "not_state": {
+                              "description": "Matches when the state is not this value",
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                }
+                              ]
+                            },
+                            "above": {
+                              "description": "Matches when the numeric state is above this",
+                              "type": "number"
+                            },
+                            "below": {
+                              "description": "Matches when the numeric state is below this",
+                              "type": "number"
+                            },
+                            "attribute": {
+                              "description": "Compare this attribute instead of the state",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "entity"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "time": {
+                              "type": "object",
+                              "properties": {
+                                "after": {
+                                  "type": "string",
+                                  "pattern": "^([01]?\\d|2[0-3]):[0-5]\\d$",
+                                  "description": "Local time as HH:MM (24-hour)"
+                                },
+                                "before": {
+                                  "type": "string",
+                                  "pattern": "^([01]?\\d|2[0-3]):[0-5]\\d$",
+                                  "description": "Local time as HH:MM (24-hour)"
+                                },
+                                "weekdays": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "enum": [
+                                      "mon",
+                                      "tue",
+                                      "wed",
+                                      "thu",
+                                      "fri",
+                                      "sat",
+                                      "sun"
+                                    ]
+                                  }
+                                }
+                              },
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "time"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Matches inside a daily time window; the window may cross midnight"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "sun": {
+                              "type": "string",
+                              "enum": [
+                                "up",
+                                "down"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "sun"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Matches when sun.sun is above or below the horizon"
+                        }
+                      ],
+                      "description": "One condition. A list of conditions matches when all of them match."
+                    }
+                  },
+                  "then": {
+                    "type": "object",
+                    "properties": {
+                      "page": {
+                        "description": "Go to this page id when the rule starts matching",
+                        "type": "string"
+                      },
+                      "brightness": {
+                        "description": "Dim the dashboard to this percent while matching",
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "screensaver": {
+                        "description": "Cover the dashboard while matching; a tap lifts it for a minute",
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "clock",
+                          "black"
+                        ]
+                      },
+                      "theme": {
+                        "type": "string",
+                        "enum": [
+                          "dark",
+                          "light"
+                        ]
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "when",
+                  "then"
+                ],
+                "additionalProperties": false,
+                "description": "While every condition in `when` holds, `then` applies. Later rules win when they set the same thing."
+              }
+            },
+            "clock": {
+              "type": "string",
+              "enum": [
+                "24h",
+                "12h"
+              ]
+            },
+            "language": {
+              "description": "e.g. en, sv, de; defaults to the Home Assistant language",
+              "type": "string",
+              "maxLength": 10
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "screens": {
+      "description": "Your screens, by an id you choose. Found screens are added automatically.",
+      "anyOf": [
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_]{0,40}$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "cast_id": {
+                "description": "Cast UUID; filled in automatically from discovery",
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              "host": {
+                "description": "Fixed IP address or hostname; normally found automatically",
+                "type": "string",
+                "maxLength": 253
+              },
+              "enabled": {
+                "description": "false: KeepCast leaves this screen alone (default true)",
+                "type": "boolean"
+              },
+              "mode": {
+                "description": "dashboard: the KeepCast dashboard; url: any web page (default dashboard)",
+                "type": "string",
+                "enum": [
+                  "dashboard",
+                  "url"
+                ]
+              },
+              "url": {
+                "description": "The page to keep on screen in url mode",
+                "type": "string",
+                "format": "uri"
+              },
+              "reload_minutes": {
+                "description": "url mode: reload the page this often; 0 = never",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1440
+              },
+              "area": {
+                "description": "Home Assistant area id used by the auto layout; detected from the Cast device",
+                "type": "string"
+              },
+              "layout": {
+                "description": "Name of a layout under `layouts`, or \"auto\" to build one from the screen's area",
+                "type": "string"
+              },
+              "idle_return": {
+                "description": "Seconds without a touch before returning to the first page; 0 = never (default 60)",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3600
+              },
+              "theme": {
+                "description": "auto follows the sun (default dark)",
+                "type": "string",
+                "enum": [
+                  "dark",
+                  "light",
+                  "auto"
+                ]
+              },
+              "brightness": {
+                "description": "Base brightness of the dashboard in percent (default 100)",
+                "type": "integer",
+                "minimum": 5,
+                "maximum": 100
+              },
+              "night": {
+                "description": "Shortcut for a time rule: dim and show a calm clock at night",
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "pattern": "^([01]?\\d|2[0-3]):[0-5]\\d$",
+                    "description": "Local time as HH:MM (24-hour)"
+                  },
+                  "to": {
+                    "type": "string",
+                    "pattern": "^([01]?\\d|2[0-3]):[0-5]\\d$",
+                    "description": "Local time as HH:MM (24-hour)"
+                  },
+                  "brightness": {
+                    "description": "Default 25",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "screensaver": {
+                    "description": "Default clock",
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "clock",
+                      "black"
+                    ]
+                  }
+                },
+                "required": [
+                  "from",
+                  "to"
+                ],
+                "additionalProperties": false
+              },
+              "rules": {
+                "maxItems": 30,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "description": "Shown in the panel and in logs",
+                      "type": "string",
+                      "maxLength": 60
+                    },
+                    "when": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "entity": {
+                                "type": "string",
+                                "pattern": "^[a-z_]+\\.[a-z0-9_]+$",
+                                "description": "A Home Assistant entity id, e.g. light.kitchen"
+                              },
+                              "state": {
+                                "description": "Matches when the state equals this value (or any listed value)",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  }
+                                ]
+                              },
+                              "not_state": {
+                                "description": "Matches when the state is not this value",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  }
+                                ]
+                              },
+                              "above": {
+                                "description": "Matches when the numeric state is above this",
+                                "type": "number"
+                              },
+                              "below": {
+                                "description": "Matches when the numeric state is below this",
+                                "type": "number"
+                              },
+                              "attribute": {
+                                "description": "Compare this attribute instead of the state",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "entity"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "time": {
+                                "type": "object",
+                                "properties": {
+                                  "after": {
+                                    "type": "string",
+                                    "pattern": "^([01]?\\d|2[0-3]):[0-5]\\d$",
+                                    "description": "Local time as HH:MM (24-hour)"
+                                  },
+                                  "before": {
+                                    "type": "string",
+                                    "pattern": "^([01]?\\d|2[0-3]):[0-5]\\d$",
+                                    "description": "Local time as HH:MM (24-hour)"
+                                  },
+                                  "weekdays": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "enum": [
+                                        "mon",
+                                        "tue",
+                                        "wed",
+                                        "thu",
+                                        "fri",
+                                        "sat",
+                                        "sun"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "time"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Matches inside a daily time window; the window may cross midnight"
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "sun": {
+                                "type": "string",
+                                "enum": [
+                                  "up",
+                                  "down"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "sun"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Matches when sun.sun is above or below the horizon"
+                          }
+                        ],
+                        "description": "One condition. A list of conditions matches when all of them match."
+                      }
+                    },
+                    "then": {
+                      "type": "object",
+                      "properties": {
+                        "page": {
+                          "description": "Go to this page id when the rule starts matching",
+                          "type": "string"
+                        },
+                        "brightness": {
+                          "description": "Dim the dashboard to this percent while matching",
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        "screensaver": {
+                          "description": "Cover the dashboard while matching; a tap lifts it for a minute",
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "clock",
+                            "black"
+                          ]
+                        },
+                        "theme": {
+                          "type": "string",
+                          "enum": [
+                            "dark",
+                            "light"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "when",
+                    "then"
+                  ],
+                  "additionalProperties": false,
+                  "description": "While every condition in `when` holds, `then` applies. Later rules win when they set the same thing."
+                }
+              },
+              "clock": {
+                "type": "string",
+                "enum": [
+                  "24h",
+                  "12h"
+                ]
+              },
+              "language": {
+                "description": "e.g. en, sv, de; defaults to the Home Assistant language",
+                "type": "string",
+                "maxLength": 10
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "layouts": {
+      "description": "Named layouts that screens can use",
+      "anyOf": [
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,40}$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "pages": {
+                "minItems": 1,
+                "maxItems": 12,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$",
+                      "description": "Short id used by rules and automations"
+                    },
+                    "name": {
+                      "type": "string",
+                      "maxLength": 30
+                    },
+                    "grid": {
+                      "description": "COLUMNSxROWS (default 4x3)",
+                      "type": "string",
+                      "pattern": "^[2-6]x[2-4]$"
+                    },
+                    "visible_when": {
+                      "description": "Only show this page while all conditions hold",
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "entity": {
+                                "type": "string",
+                                "pattern": "^[a-z_]+\\.[a-z0-9_]+$",
+                                "description": "A Home Assistant entity id, e.g. light.kitchen"
+                              },
+                              "state": {
+                                "description": "Matches when the state equals this value (or any listed value)",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  }
+                                ]
+                              },
+                              "not_state": {
+                                "description": "Matches when the state is not this value",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  }
+                                ]
+                              },
+                              "above": {
+                                "description": "Matches when the numeric state is above this",
+                                "type": "number"
+                              },
+                              "below": {
+                                "description": "Matches when the numeric state is below this",
+                                "type": "number"
+                              },
+                              "attribute": {
+                                "description": "Compare this attribute instead of the state",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "entity"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "time": {
+                                "type": "object",
+                                "properties": {
+                                  "after": {
+                                    "type": "string",
+                                    "pattern": "^([01]?\\d|2[0-3]):[0-5]\\d$",
+                                    "description": "Local time as HH:MM (24-hour)"
+                                  },
+                                  "before": {
+                                    "type": "string",
+                                    "pattern": "^([01]?\\d|2[0-3]):[0-5]\\d$",
+                                    "description": "Local time as HH:MM (24-hour)"
+                                  },
+                                  "weekdays": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "enum": [
+                                        "mon",
+                                        "tue",
+                                        "wed",
+                                        "thu",
+                                        "fri",
+                                        "sat",
+                                        "sun"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "time"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Matches inside a daily time window; the window may cross midnight"
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "sun": {
+                                "type": "string",
+                                "enum": [
+                                  "up",
+                                  "down"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "sun"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Matches when sun.sun is above or below the horizon"
+                          }
+                        ],
+                        "description": "One condition. A list of conditions matches when all of them match."
+                      }
+                    },
+                    "widgets": {
+                      "maxItems": 24,
+                      "type": "array",
+                      "items": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "clock"
+                              },
+                              "size": {
+                                "type": "string",
+                                "pattern": "^[1-6]x[1-4]$",
+                                "description": "Grid cells the widget covers, as COLUMNSxROWS. The default page grid is 4x3."
+                              },
+                              "title": {
+                                "description": "Optional heading shown on the widget",
+                                "type": "string",
+                                "maxLength": 40
+                              },
+                              "seconds": {
+                                "type": "boolean"
+                              },
+                              "date": {
+                                "description": "Show the date under the time (default true)",
+                                "type": "boolean"
+                              },
+                              "greeting": {
+                                "description": "Show \"Good morning\" etc.",
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "type"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Large clock and date. Default size 2x1."
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "weather"
+                              },
+                              "size": {
+                                "type": "string",
+                                "pattern": "^[1-6]x[1-4]$",
+                                "description": "Grid cells the widget covers, as COLUMNSxROWS. The default page grid is 4x3."
+                              },
+                              "title": {
+                                "description": "Optional heading shown on the widget",
+                                "type": "string",
+                                "maxLength": 40
+                              },
+                              "entity": {
+                                "description": "A weather.* entity; the first one found when omitted",
+                                "type": "string",
+                                "pattern": "^[a-z_]+\\.[a-z0-9_]+$"
+                              },
+                              "forecast": {
+                                "description": "Days of forecast to show (default 4)",
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 7
+                              }
+                            },
+                            "required": [
+                              "type"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Current conditions and a daily forecast. Default size 2x1."
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "media"
+                              },
+                              "size": {
+                                "type": "string",
+                                "pattern": "^[1-6]x[1-4]$",
+                                "description": "Grid cells the widget covers, as COLUMNSxROWS. The default page grid is 4x3."
+                              },
+                              "title": {
+                                "description": "Optional heading shown on the widget",
+                                "type": "string",
+                                "maxLength": 40
+                              },
+                              "entity": {
+                                "type": "string",
+                                "pattern": "^[a-z_]+\\.[a-z0-9_]+$",
+                                "description": "A media_player.* entity"
+                              },
+                              "volume": {
+                                "description": "Show the volume control (default true)",
+                                "type": "boolean"
+                              },
+                              "sources": {
+                                "description": "Source buttons to offer, by source name",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "entity"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Now playing with artwork, controls and volume. The card takes its colours from the cover. Default size 2x2."
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "entity"
+                              },
+                              "size": {
+                                "type": "string",
+                                "pattern": "^[1-6]x[1-4]$",
+                                "description": "Grid cells the widget covers, as COLUMNSxROWS. The default page grid is 4x3."
+                              },
+                              "title": {
+                                "description": "Optional heading shown on the widget",
+                                "type": "string",
+                                "maxLength": 40
+                              },
+                              "entity": {
+                                "type": "string",
+                                "pattern": "^[a-z_]+\\.[a-z0-9_]+$",
+                                "description": "A Home Assistant entity id, e.g. light.kitchen"
+                              },
+                              "name": {
+                                "type": "string",
+                                "maxLength": 40
+                              },
+                              "icon": {
+                                "type": "string",
+                                "maxLength": 40
+                              },
+                              "tap": {
+                                "description": "auto: toggle lights/switches, run scenes/scripts, open details for the rest",
+                                "type": "string",
+                                "enum": [
+                                  "auto",
+                                  "toggle",
+                                  "details",
+                                  "none"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "entity"
+                            ],
+                            "additionalProperties": false,
+                            "description": "One tile for any entity. Hold a light for brightness and colour. Default size 1x1."
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "buttons"
+                              },
+                              "size": {
+                                "type": "string",
+                                "pattern": "^[1-6]x[1-4]$",
+                                "description": "Grid cells the widget covers, as COLUMNSxROWS. The default page grid is 4x3."
+                              },
+                              "title": {
+                                "description": "Optional heading shown on the widget",
+                                "type": "string",
+                                "maxLength": 40
+                              },
+                              "entities": {
+                                "minItems": 1,
+                                "maxItems": 24,
+                                "type": "array",
+                                "items": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^[a-z_]+\\.[a-z0-9_]+$",
+                                      "description": "A Home Assistant entity id, e.g. light.kitchen"
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "entity": {
+                                          "type": "string",
+                                          "pattern": "^[a-z_]+\\.[a-z0-9_]+$",
+                                          "description": "A Home Assistant entity id, e.g. light.kitchen"
+                                        },
+                                        "name": {
+                                          "description": "Label shown instead of the friendly name",
+                                          "type": "string",
+                                          "maxLength": 40
+                                        },
+                                        "icon": {
+                                          "description": "An emoji or a short symbol shown on the button",
+                                          "type": "string",
+                                          "maxLength": 40
+                                        }
+                                      },
+                                      "required": [
+                                        "entity"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  ]
+                                }
+                              },
+                              "columns": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 6
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "entities"
+                            ],
+                            "additionalProperties": false,
+                            "description": "A block of buttons: scenes, scripts, lights, switches, covers, locks. Default size 2x1."
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "sensors"
+                              },
+                              "size": {
+                                "type": "string",
+                                "pattern": "^[1-6]x[1-4]$",
+                                "description": "Grid cells the widget covers, as COLUMNSxROWS. The default page grid is 4x3."
+                              },
+                              "title": {
+                                "description": "Optional heading shown on the widget",
+                                "type": "string",
+                                "maxLength": 40
+                              },
+                              "entities": {
+                                "minItems": 1,
+                                "maxItems": 8,
+                                "type": "array",
+                                "items": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^[a-z_]+\\.[a-z0-9_]+$",
+                                      "description": "A Home Assistant entity id, e.g. light.kitchen"
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "entity": {
+                                          "type": "string",
+                                          "pattern": "^[a-z_]+\\.[a-z0-9_]+$",
+                                          "description": "A Home Assistant entity id, e.g. light.kitchen"
+                                        },
+                                        "name": {
+                                          "description": "Label shown instead of the friendly name",
+                                          "type": "string",
+                                          "maxLength": 40
+                                        },
+                                        "icon": {
+                                          "description": "An emoji or a short symbol shown on the button",
+                                          "type": "string",
+                                          "maxLength": 40
+                                        }
+                                      },
+                                      "required": [
+                                        "entity"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "entities"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Big readings side by side, e.g. temperature, humidity, CO2. Default size 2x1."
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "camera"
+                              },
+                              "size": {
+                                "type": "string",
+                                "pattern": "^[1-6]x[1-4]$",
+                                "description": "Grid cells the widget covers, as COLUMNSxROWS. The default page grid is 4x3."
+                              },
+                              "title": {
+                                "description": "Optional heading shown on the widget",
+                                "type": "string",
+                                "maxLength": 40
+                              },
+                              "entity": {
+                                "type": "string",
+                                "pattern": "^[a-z_]+\\.[a-z0-9_]+$",
+                                "description": "A camera.* entity"
+                              },
+                              "refresh": {
+                                "description": "Seconds between snapshots (default 5)",
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 600
+                              },
+                              "fit": {
+                                "type": "string",
+                                "enum": [
+                                  "cover",
+                                  "contain"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "entity"
+                            ],
+                            "additionalProperties": false,
+                            "description": "A camera snapshot that refreshes. Tap for full screen. Default size 2x2."
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "climate"
+                              },
+                              "size": {
+                                "type": "string",
+                                "pattern": "^[1-6]x[1-4]$",
+                                "description": "Grid cells the widget covers, as COLUMNSxROWS. The default page grid is 4x3."
+                              },
+                              "title": {
+                                "description": "Optional heading shown on the widget",
+                                "type": "string",
+                                "maxLength": 40
+                              },
+                              "entity": {
+                                "type": "string",
+                                "pattern": "^[a-z_]+\\.[a-z0-9_]+$",
+                                "description": "A climate.* entity"
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "entity"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Thermostat with current and target temperature. Default size 1x2."
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "calendar"
+                              },
+                              "size": {
+                                "type": "string",
+                                "pattern": "^[1-6]x[1-4]$",
+                                "description": "Grid cells the widget covers, as COLUMNSxROWS. The default page grid is 4x3."
+                              },
+                              "title": {
+                                "description": "Optional heading shown on the widget",
+                                "type": "string",
+                                "maxLength": 40
+                              },
+                              "entities": {
+                                "minItems": 1,
+                                "maxItems": 8,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "pattern": "^[a-z_]+\\.[a-z0-9_]+$",
+                                  "description": "A Home Assistant entity id, e.g. light.kitchen"
+                                },
+                                "description": "calendar.* entities"
+                              },
+                              "days": {
+                                "description": "Days ahead to list (default 3)",
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 14
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "entities"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Upcoming events. Default size 2x2."
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "people"
+                              },
+                              "size": {
+                                "type": "string",
+                                "pattern": "^[1-6]x[1-4]$",
+                                "description": "Grid cells the widget covers, as COLUMNSxROWS. The default page grid is 4x3."
+                              },
+                              "title": {
+                                "description": "Optional heading shown on the widget",
+                                "type": "string",
+                                "maxLength": 40
+                              },
+                              "entities": {
+                                "description": "person.* entities; all people when omitted",
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "pattern": "^[a-z_]+\\.[a-z0-9_]+$",
+                                  "description": "A Home Assistant entity id, e.g. light.kitchen"
+                                }
+                              }
+                            },
+                            "required": [
+                              "type"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Who is home. Default size 2x1."
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "text"
+                              },
+                              "size": {
+                                "type": "string",
+                                "pattern": "^[1-6]x[1-4]$",
+                                "description": "Grid cells the widget covers, as COLUMNSxROWS. The default page grid is 4x3."
+                              },
+                              "title": {
+                                "description": "Optional heading shown on the widget",
+                                "type": "string",
+                                "maxLength": 40
+                              },
+                              "template": {
+                                "type": "string",
+                                "maxLength": 4000,
+                                "description": "A Home Assistant template; **bold** and line breaks are kept"
+                              },
+                              "align": {
+                                "type": "string",
+                                "enum": [
+                                  "start",
+                                  "center"
+                                ]
+                              },
+                              "font": {
+                                "type": "string",
+                                "enum": [
+                                  "small",
+                                  "medium",
+                                  "large"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "template"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Any text from a Home Assistant template. Default size 2x1."
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "spacer"
+                              },
+                              "size": {
+                                "type": "string",
+                                "pattern": "^[1-6]x[1-4]$",
+                                "description": "Grid cells the widget covers, as COLUMNSxROWS. The default page grid is 4x3."
+                              }
+                            },
+                            "required": [
+                              "type"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Empty space."
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "widgets"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "pages"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "$id": "https://raw.githubusercontent.com/liltaket/keepcast/main/schema/keepcast.schema.json",
+  "title": "KeepCast configuration (keepcast.yaml)"
+}

@@ -1,0 +1,43 @@
+# A hallway Hub that shows the doorbell camera when someone rings (see the
+# automation at the bottom) and the house at a glance otherwise.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/liltaket/keepcast/main/schema/keepcast.schema.json
+screens:
+  hallway:
+    name: Hallway display
+    layout: hallway
+    idle_return: 20
+
+layouts:
+  hallway:
+    pages:
+      - id: home
+        widgets:
+          - type: clock
+            size: 2x1
+          - type: people
+            size: 2x1
+          - type: camera
+            entity: camera.front_door
+            size: 2x2
+          - type: buttons
+            size: 2x2
+            columns: 1
+            entities:
+              - lock.front_door
+              - light.hallway
+              - light.porch
+
+# Put this in automations.yaml:
+#
+# - alias: Doorbell on the hallway Hub
+#   triggers:
+#     - trigger: state
+#       entity_id: binary_sensor.doorbell
+#       to: "on"
+#   actions:
+#     - event: keepcast_command
+#       event_data:
+#         screen: hallway
+#         action: camera
+#         entity: camera.front_door
+#         seconds: 45

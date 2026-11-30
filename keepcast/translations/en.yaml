@@ -1,0 +1,18 @@
+configuration:
+  dashboard_port:
+    name: Dashboard port
+    description: Port the Nest Hubs load the dashboard from. Change it only if another app already uses 8128.
+  public_url:
+    name: Address for the screens
+    description: Leave empty; KeepCast works out the address the Hubs can reach. Set it (e.g. http://192.168.1.10:8128) if the Hubs are on another network or behind a proxy.
+  auto_add_hubs:
+    name: Add new Nest Hubs automatically
+    description: When on, every Nest Hub found on your network starts showing the dashboard. Turn off to add screens yourself in the KeepCast panel.
+  return_after_cast_seconds:
+    name: Wait after someone else casts (seconds)
+    description: After a video, music or photos were cast to a Hub, KeepCast waits until the screen has been free this long before coming back.
+  mqtt:
+    name: Screen entities over MQTT
+    description: "auto: if an MQTT broker app is installed, each screen appears in Home Assistant with a switch, page selector, brightness and buttons."
+  log_level:
+    name: Log level

@@ -1,0 +1,46 @@
+name: Something does not work
+description: A screen does not show the dashboard, a widget looks wrong, an error in the log.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you expected and what you saw instead.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Screen model
+      placeholder: Nest Hub (2nd gen), Nest Hub Max, Chromecast with Google TV…
+    validations:
+      required: true
+  - type: input
+    id: status
+    attributes:
+      label: Status in the KeepCast panel
+      placeholder: "Loading: The dashboard was sent; waiting for it to check in."
+  - type: dropdown
+    id: install
+    attributes:
+      label: How KeepCast runs
+      options:
+        - Home Assistant app
+        - Standalone Docker
+        - Node.js
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: KeepCast and Home Assistant versions
+      placeholder: KeepCast 0.1.0, Home Assistant 2026.11.1
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Set log_level to debug in the app options, reproduce, and paste the log. Remove anything private.
+      render: text

@@ -1,0 +1,6 @@
+node_modules
+.demo-data
+data
+test
+scripts
+*.md

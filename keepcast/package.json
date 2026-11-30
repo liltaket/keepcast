@@ -1,0 +1,30 @@
+{
+  "name": "keepcast",
+  "version": "0.1.0",
+  "description": "Keeps a fast, touch-first Home Assistant dashboard on every Google Nest Hub.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/main.ts",
+    "demo": "KEEPCAST_DEMO=1 KEEPCAST_DATA_DIR=.demo-data node src/main.ts",
+    "test": "node --test --test-reporter=spec \"test/**/*.test.ts\"",
+    "typecheck": "tsc -p tsconfig.json",
+    "schema": "node scripts/write-schema.ts",
+    "check": "npm run typecheck && npm test && node scripts/write-schema.ts --check"
+  },
+  "dependencies": {
+    "castv2-client": "1.2.0",
+    "mqtt": "5.17.0",
+    "multicast-dns": "7.2.5",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "typescript": "7.0.2"
+  }
+}

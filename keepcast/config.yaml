@@ -1,0 +1,36 @@
+name: KeepCast
+version: "0.1.0"
+slug: keepcast
+description: Keeps a fast, touch-first Home Assistant dashboard on every Google Nest Hub.
+url: https://github.com/liltaket/keepcast
+arch:
+  - aarch64
+  - amd64
+startup: application
+boot: auto
+init: true
+host_network: true
+ingress: true
+ingress_port: 8129
+ingress_stream: true
+panel_icon: mdi:cast-connected
+panel_title: KeepCast
+homeassistant_api: true
+hassio_api: true
+services:
+  - mqtt:want
+map:
+  - addon_config:rw
+options:
+  dashboard_port: 8128
+  auto_add_hubs: true
+  return_after_cast_seconds: 90
+  mqtt: auto
+  log_level: info
+schema:
+  dashboard_port: port
+  public_url: url?
+  auto_add_hubs: bool
+  return_after_cast_seconds: int(0,3600)
+  mqtt: list(auto|off)
+  log_level: list(debug|info|warn)

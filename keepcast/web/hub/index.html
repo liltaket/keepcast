@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <meta name="color-scheme" content="dark light" />
+    <title>KeepCast</title>
+    <link rel="stylesheet" href="./hub.css" />
+    <script src="./icons.js" defer></script>
+    <script src="./i18n.js" defer></script>
+    <script src="./hub.js" defer></script>
+  </head>
+  <body>
+    <main id="canvas" data-theme="dark">
+      <div id="pager"><div id="track"></div></div>
+      <nav id="dots" aria-label="Pages"></nav>
+      <div id="sheet-layer" hidden>
+        <div id="sheet-scrim"></div>
+        <section id="sheet" role="dialog" aria-modal="true"></section>
+      </div>
+      <div id="camera-layer" hidden>
+        <img id="camera-full" alt="" />
+        <p id="camera-name"></p>
+        <button id="camera-close" type="button" aria-label="Close">
+          <svg viewBox="0 0 48 48"><circle id="camera-ring" cx="24" cy="24" r="21"></circle><path d="M17 17l14 14M31 17L17 31"></path></svg>
+        </button>
+      </div>
+      <div id="saver" hidden><div id="saver-clock"><span id="saver-time"></span><span id="saver-date"></span></div></div>
+      <p id="toast" role="status" hidden></p>
+      <p id="link" hidden></p>
+    </main>
+    <div id="dim" aria-hidden="true"></div>
+    <div id="boot"><p>KeepCast</p></div>
+  </body>
+</html>

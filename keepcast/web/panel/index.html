@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>KeepCast</title>
+    <link rel="stylesheet" href="./panel.css" />
+    <script src="./panel.js" defer></script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="17" rx="3"/><path d="M11 27h10M16 23v4"/><path class="beam" d="M9 18a5 5 0 0 1 5 5M9 14a9 9 0 0 1 9 9"/></svg>
+        <h1>KeepCast</h1>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button role="tab" data-tab="screens" aria-selected="true">Screens</button>
+        <button role="tab" data-tab="layout">Layout</button>
+        <button role="tab" data-tab="file">keepcast.yaml</button>
+        <button role="tab" data-tab="help">Help</button>
+      </nav>
+      <p class="health" id="health"></p>
+    </header>
+
+    <main>
+      <section id="tab-screens" class="tab">
+        <div id="config-problem" class="notice warn" hidden></div>
+        <div id="screens"></div>
+        <div id="found"></div>
+      </section>
+
+      <section id="tab-layout" class="tab" hidden>
+        <div class="layout-bar">
+          <label>Screen <select id="layout-screen"></select></label>
+          <span id="layout-name" class="muted"></span>
+        </div>
+        <div class="layout-grid">
+          <div class="editor-col">
+            <textarea id="layout-yaml" spellcheck="false" aria-label="Layout YAML"></textarea>
+            <p id="layout-status" class="status-line"></p>
+            <div class="row">
+              <button id="layout-preview" class="secondary">Preview</button>
+              <button id="layout-save" class="primary">Save layout</button>
+              <button id="layout-reset" class="ghost">Discard changes</button>
+            </div>
+            <details class="ai" open>
+              <summary>Design it with AI</summary>
+              <p class="muted">Describe the screen you want. KeepCast sends the layout format, the widgets and the entities in your home along with it.</p>
+              <textarea id="ai-request" rows="3" placeholder="A calm bedside screen: big clock, the bedroom speaker, my two bedside lamps and an alarm-style good-night button."></textarea>
+              <div class="row">
+                <select id="ai-agent" hidden></select>
+                <button id="ai-generate" class="primary" hidden>Generate with Home Assistant</button>
+                <button id="ai-copy" class="secondary">Copy prompt for any AI chat</button>
+              </div>
+              <p id="ai-status" class="status-line"></p>
+            </details>
+          </div>
+          <div class="preview-col">
+            <div class="frame" id="frame"><iframe id="preview" title="Preview" src="about:blank"></iframe></div>
+            <p class="muted small">Live preview. Buttons in the preview control your real devices.</p>
+            <details class="cheats">
+              <summary>Widgets</summary>
+              <pre id="widget-guide"></pre>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-file" class="tab" hidden>
+        <p class="muted">Everything KeepCast does is in this file: <code id="file-path"></code>. You can also edit it with the File editor or Studio Code Server apps; changes apply within a second.</p>
+        <textarea id="file-yaml" spellcheck="false" aria-label="keepcast.yaml"></textarea>
+        <p id="file-status" class="status-line"></p>
+        <div class="row">
+          <button id="file-validate" class="secondary">Check</button>
+          <button id="file-save" class="primary">Save</button>
+        </div>
+      </section>
+
+      <section id="tab-help" class="tab prose" hidden>
+        <h2>How KeepCast works</h2>
+        <p>KeepCast finds Nest Hubs on your network, opens its dashboard on them with the DashCast receiver and checks every ten seconds that it is still there. When someone casts something else, KeepCast waits until the screen has been free for a while and then comes back.</p>
+        <h2>Control screens from automations</h2>
+        <p>With an MQTT broker, every screen shows up as a device with a switch, a page selector, a brightness number and buttons. Without one, fire the <code>keepcast_command</code> event:</p>
+<pre>actions:
+  - event: keepcast_command
+    event_data:
+      screen: bedroom          # or "all"
+      action: camera           # page | message | camera | brightness | reload | show | pause | resume
+      entity: camera.front_door
+      seconds: 30</pre>
+        <p>Full documentation: <a href="https://github.com/liltaket/keepcast#readme" target="_blank" rel="noreferrer">github.com/liltaket/keepcast</a></p>
+      </section>
+    </main>
+    <p id="toast" role="status" hidden></p>
+  </body>
+</html>
