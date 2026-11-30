@@ -1,6 +1,6 @@
 # KeepCast runs its TypeScript directly on Node 24 (type stripping), so the
 # image is just Node, the four runtime dependencies and the source.
-FROM node:24-alpine
+FROM node:26-alpine
 
 WORKDIR /app
 ENV NODE_ENV=production
